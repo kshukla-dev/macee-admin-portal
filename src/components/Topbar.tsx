@@ -11,8 +11,10 @@ import {
   Mail,
   CheckCheck,
   ChevronRight,
+  Menu,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useSidebar } from '@/context/SidebarContext';
 
 interface NotificationItem {
   id: string;
@@ -56,6 +58,7 @@ export function Topbar({
   actionButton,
 }: TopbarProps) {
   const router = useRouter();
+  const { toggleMobileSidebar } = useSidebar();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -151,8 +154,18 @@ export function Topbar({
 
   return (
     <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30">
-      {/* Left: Back Button (For subpages, forms, and preview pages) */}
-      <div className="flex items-center">
+      {/* Left: Mobile Drawer Toggle + Back Button (For subpages, forms, and preview pages) */}
+      <div className="flex items-center space-x-2.5">
+        <button
+          type="button"
+          onClick={toggleMobileSidebar}
+          title="Open menu"
+          aria-label="Open navigation menu"
+          className="md:hidden w-9 h-9 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 hover:text-[#111827] shadow-2xs flex items-center justify-center transition-all cursor-pointer"
+        >
+          <Menu className="w-4 h-4" />
+        </button>
+
         {resolvedBackHref ? (
           <Link
             href={resolvedBackHref}
@@ -202,7 +215,7 @@ export function Topbar({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200/90 z-50 overflow-hidden animate-fadeIn">
+            <div className="fixed left-3 right-3 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200/90 z-50 overflow-hidden animate-fadeIn">
               {/* Dropdown Header */}
               <div className="p-3.5 px-4 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center space-x-2">

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Topbar } from '@/components/Topbar';
 import { StatusBadge } from '@/components/StatusBadge';
+import { CustomSelect } from '@/components/CustomSelect';
 import { SkeletonKpiGrid, SkeletonTableRow } from '@/components/Skeleton';
 import {
   Mail,
@@ -63,7 +64,7 @@ export default function DashboardOverviewPage() {
 
   const [recentLeads, setRecentLeads] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [timeRange, setTimeRange] = useState<'6m' | 'ytd' | '1y'>('6m');
+  const [selectedYear, setSelectedYear] = useState<string>('2026');
   const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
 
   useEffect(() => {
@@ -243,15 +244,55 @@ export default function DashboardOverviewPage() {
     },
   ];
 
-  // Inquiries Influx Chart Data (June - Nov)
-  const chartData = [
-    { month: 'Jun', leads: 32, articles: 2 },
-    { month: 'Jul', leads: 38, articles: 3 },
-    { month: 'Aug', leads: 44, articles: 4 },
-    { month: 'Sep', leads: 52, articles: 3 },
-    { month: 'Oct', leads: 60, articles: 5 },
-    { month: 'Nov', leads: stats.totalLeads > 100 ? 72 : 28, articles: 4 },
-  ];
+  const availableYears = ['2026', '2025', '2024'];
+
+  // Monthly Activity Chart Data by Year (Jan - Dec, scrolls horizontally inside card when needed)
+  const chartDataByYear: Record<string, Array<{ month: string; leads: number; articles: number }>> = {
+    '2026': [
+      { month: 'Jan', leads: 18, articles: 2 },
+      { month: 'Feb', leads: 24, articles: 1 },
+      { month: 'Mar', leads: 29, articles: 3 },
+      { month: 'Apr', leads: 26, articles: 2 },
+      { month: 'May', leads: 35, articles: 4 },
+      { month: 'Jun', leads: 32, articles: 2 },
+      { month: 'Jul', leads: 38, articles: 3 },
+      { month: 'Aug', leads: 44, articles: 4 },
+      { month: 'Sep', leads: 52, articles: 3 },
+      { month: 'Oct', leads: 60, articles: 5 },
+      { month: 'Nov', leads: stats.totalLeads > 100 ? 72 : 28, articles: stats.blogsCount || 4 },
+      { month: 'Dec', leads: 22, articles: 2 },
+    ],
+    '2025': [
+      { month: 'Jan', leads: 14, articles: 1 },
+      { month: 'Feb', leads: 19, articles: 2 },
+      { month: 'Mar', leads: 22, articles: 2 },
+      { month: 'Apr', leads: 28, articles: 3 },
+      { month: 'May', leads: 31, articles: 2 },
+      { month: 'Jun', leads: 36, articles: 4 },
+      { month: 'Jul', leads: 41, articles: 3 },
+      { month: 'Aug', leads: 38, articles: 2 },
+      { month: 'Sep', leads: 45, articles: 4 },
+      { month: 'Oct', leads: 49, articles: 5 },
+      { month: 'Nov', leads: 43, articles: 3 },
+      { month: 'Dec', leads: 30, articles: 2 },
+    ],
+    '2024': [
+      { month: 'Jan', leads: 10, articles: 1 },
+      { month: 'Feb', leads: 12, articles: 1 },
+      { month: 'Mar', leads: 16, articles: 2 },
+      { month: 'Apr', leads: 20, articles: 1 },
+      { month: 'May', leads: 24, articles: 2 },
+      { month: 'Jun', leads: 27, articles: 3 },
+      { month: 'Jul', leads: 25, articles: 2 },
+      { month: 'Aug', leads: 29, articles: 2 },
+      { month: 'Sep', leads: 33, articles: 3 },
+      { month: 'Oct', leads: 37, articles: 3 },
+      { month: 'Nov', leads: 32, articles: 2 },
+      { month: 'Dec', leads: 21, articles: 1 },
+    ],
+  };
+
+  const chartData = chartDataByYear[selectedYear] || chartDataByYear['2026'];
 
   return (
     <div className="min-h-screen bg-[#F0F2F5]">
@@ -264,7 +305,7 @@ export default function DashboardOverviewPage() {
         searchPlaceholder="Search all portal content..."
       />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* =================================================================
             PAGE HEADER (Editorial Serif Typography)
             ================================================================= */}
@@ -399,9 +440,9 @@ export default function DashboardOverviewPage() {
             ================================================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Visual Activity Chart (2 Cols) */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-2xs p-6 sm:p-7 space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-slate-100">
-              <div>
+          <div className="lg:col-span-2 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-2xs p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="min-w-0">
                 <h3 className="text-base font-bold text-[#111827] font-sans flex items-center gap-2">
                   <span>Enquiry Submissions & Article Publications</span>
                 </h3>
@@ -410,71 +451,96 @@ export default function DashboardOverviewPage() {
                 </p>
               </div>
 
-              {/* Chart Legend */}
-              <div className="flex items-center space-x-4 text-xs">
-                <div className="flex items-center space-x-1.5">
-                  <span className="w-3 h-1 rounded-sm bg-[#E30613]" />
-                  <span className="text-slate-600 font-medium">Inbound Leads</span>
+              {/* Year Selector + Chart Legend */}
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                <div className="flex items-center space-x-3 sm:space-x-4 text-xs">
+                  <div className="flex items-center space-x-1.5">
+                    <span className="w-3 h-1 rounded-sm bg-[#E30613]" />
+                    <span className="text-slate-600 font-medium">Inbound Leads</span>
+                  </div>
+                  <div className="flex items-center space-x-1.5">
+                    <span className="w-3 h-1 rounded-sm bg-[#36427D]" />
+                    <span className="text-slate-600 font-medium">Articles Released</span>
+                  </div>
                 </div>
-                <div className="flex items-center space-x-1.5">
-                  <span className="w-3 h-1 rounded-sm bg-[#36427D]" />
-                  <span className="text-slate-600 font-medium">Articles Released</span>
+
+                {/* Year Dropdown */}
+                <div className="w-[96px] shrink-0">
+                  <CustomSelect
+                    value={selectedYear}
+                    onChange={(val) => {
+                      setSelectedYear(val);
+                      setHoveredMonth(null);
+                    }}
+                    options={availableYears}
+                    aria-label="Select year"
+                    buttonClassName="px-3 py-1.5 font-bold text-[#111827]"
+                    menuClassName="min-w-[96px]"
+                  />
                 </div>
               </div>
             </div>
 
-            {/* SVG Interactive Chart Canvas */}
-            <div className="relative pt-4 pb-2">
-              <div className="h-56 w-full flex items-end justify-between gap-4 sm:gap-6 px-2">
-                {chartData.map((item, index) => {
-                  const maxLeads = 80;
-                  const leadHeight = (item.leads / maxLeads) * 100;
-                  const articleHeight = (item.articles / 10) * 100;
-                  const isHovered = hoveredMonth === index;
+            {/* Scrollable Interactive Chart Canvas (stays cleanly inside card) */}
+            <div className="relative pt-2 pb-1">
+              <div
+                className="w-full overflow-x-auto pb-2"
+                style={{ scrollbarWidth: 'thin' }}
+              >
+                <div className="h-56 min-w-[600px] w-full flex items-end justify-between gap-2 sm:gap-3 px-1 pt-14">
+                  {chartData.map((item, index) => {
+                    const maxLeads = 80;
+                    const leadHeight = (item.leads / maxLeads) * 100;
+                    const articleHeight = (item.articles / 10) * 100;
+                    const isHovered = hoveredMonth === index;
 
-                  return (
-                    <div
-                      key={item.month}
-                      onMouseEnter={() => setHoveredMonth(index)}
-                      onMouseLeave={() => setHoveredMonth(null)}
-                      className="flex-1 flex flex-col items-center justify-end h-full group relative cursor-pointer"
-                    >
-                      {/* Floating Tooltip */}
-                      {isHovered && (
-                        <div className="absolute -top-14 bg-[#0E1726] text-white p-2 rounded-xl text-[10px] shadow-lg whitespace-nowrap z-20 pointer-events-none animate-fadeIn">
-                          <p className="font-bold">{item.month} 2026</p>
-                          <p className="text-rose-300">Leads: {item.leads} submissions</p>
-                          <p className="text-slate-300">Articles: {item.articles} published</p>
+                    return (
+                      <div
+                        key={item.month}
+                        onMouseEnter={() => setHoveredMonth(index)}
+                        onMouseLeave={() => setHoveredMonth(null)}
+                        onClick={() => setHoveredMonth(isHovered ? null : index)}
+                        className="flex-1 min-w-[44px] flex flex-col items-center justify-end h-full group relative cursor-pointer"
+                      >
+                        {/* Floating Tooltip */}
+                        {isHovered && (
+                          <div className="absolute -top-14 bg-[#0E1726] text-white p-2 rounded-xl text-[10px] shadow-lg whitespace-nowrap z-20 pointer-events-none animate-fadeIn">
+                            <p className="font-bold">
+                              {item.month} {selectedYear}
+                            </p>
+                            <p className="text-rose-300">Leads: {item.leads} submissions</p>
+                            <p className="text-slate-300">Articles: {item.articles} published</p>
+                          </div>
+                        )}
+
+                        {/* Bar Pair */}
+                        <div className="w-full flex items-end justify-center space-x-1 sm:space-x-1.5 h-full">
+                          {/* Leads Bar */}
+                          <div
+                            style={{ height: `${leadHeight}%` }}
+                            className={`w-3.5 sm:w-4.5 rounded-t-lg transition-all duration-300 ${isHovered ? 'bg-[#E30613] shadow-md shadow-red-500/20' : 'bg-[#E30613]/85'
+                              }`}
+                          />
+                          {/* Articles Bar */}
+                          <div
+                            style={{ height: `${articleHeight}%` }}
+                            className={`w-3.5 sm:w-4.5 rounded-t-lg transition-all duration-300 ${isHovered ? 'bg-[#36427D] shadow-md shadow-blue-900/20' : 'bg-[#36427D]/75'
+                              }`}
+                          />
                         </div>
-                      )}
 
-                      {/* Bar Pair */}
-                      <div className="w-full flex items-end justify-center space-x-2 h-full">
-                        {/* Leads Bar */}
-                        <div
-                          style={{ height: `${leadHeight}%` }}
-                          className={`w-4 sm:w-6 rounded-t-lg transition-all duration-300 ${isHovered ? 'bg-[#E30613] shadow-md shadow-red-500/20' : 'bg-[#E30613]/85'
-                            }`}
-                        />
-                        {/* Articles Bar */}
-                        <div
-                          style={{ height: `${articleHeight}%` }}
-                          className={`w-4 sm:w-6 rounded-t-lg transition-all duration-300 ${isHovered ? 'bg-[#36427D] shadow-md shadow-blue-900/20' : 'bg-[#36427D]/75'
-                            }`}
-                        />
+                        {/* Month Label */}
+                        <span className="text-[11px] font-bold text-slate-500 mt-2.5 group-hover:text-[#111827] transition-colors">
+                          {item.month}
+                        </span>
                       </div>
-
-                      {/* Month Label */}
-                      <span className="text-[11px] font-bold text-slate-500 mt-2.5 group-hover:text-[#111827] transition-colors">
-                        {item.month}
-                      </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Chart Grid Lines */}
-              <div className="border-t border-slate-100 mt-2 pt-2 flex justify-between text-[10px] text-slate-400 font-mono">
+              <div className="border-t border-slate-100 mt-2 pt-2 flex flex-wrap gap-2 justify-between text-[10px] text-slate-400 font-mono">
                 <span>0 Submissions</span>
                 <span>25 / Month</span>
                 <span>50 / Month</span>
@@ -536,9 +602,9 @@ export default function DashboardOverviewPage() {
         {/* =================================================================
             LATEST INBOUND ENQUIRIES TABLE
             ================================================================= */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden p-6 sm:p-7 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden p-4 sm:p-6 lg:p-7 space-y-4">
+          <div className="flex items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="min-w-0">
               <h3 className="text-base font-bold text-[#111827] font-sans">
                 Recent Inbound Contact Enquiries
               </h3>
@@ -549,17 +615,17 @@ export default function DashboardOverviewPage() {
 
             <Link
               href="/dashboard/contacts"
-              className="text-xs font-bold text-[#E30613] hover:underline flex items-center space-x-1"
+              className="text-xs font-bold text-[#E30613] hover:underline flex items-center space-x-1 shrink-0 whitespace-nowrap"
             >
               <span>View All ({stats.totalLeads})</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto" style={{ scrollbarWidth: 'thin' }}>
+            <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-semibold">
+                <tr className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-semibold whitespace-nowrap">
                   <th className="py-3 px-4">Contact Person</th>
                   <th className="py-3 px-4">Company / Topic</th>
                   <th className="py-3 px-4">Email</th>
@@ -581,19 +647,19 @@ export default function DashboardOverviewPage() {
                 ) : (
                   recentLeads.map((lead) => (
                     <tr key={lead.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3.5 px-4 font-bold text-[#111827]">
+                      <td className="py-3.5 px-4 font-bold text-[#111827] whitespace-nowrap">
                         {lead.fullName || `${lead.firstName} ${lead.lastName}`}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-700">
+                      <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                         {lead.topic || lead.company || 'General Enquiry'}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 font-mono">
+                      <td className="py-3.5 px-4 text-slate-500 font-mono whitespace-nowrap">
                         {lead.email}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <StatusBadge status={lead.status} size="sm" />
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <Link
                           href="/dashboard/contacts"
                           className="text-xs font-semibold text-[#36427D] hover:underline"

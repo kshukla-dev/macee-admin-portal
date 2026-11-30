@@ -163,7 +163,7 @@ export default function TestimonialsManagementPage() {
         onSearch={(q) => setSearchQuery(q)}
       />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* =================================================================
             PAGE HEADER WITH 2 KPI CARDS ON THE RIGHT (Streamlined Layout)
             ================================================================= */}
@@ -178,9 +178,9 @@ export default function TestimonialsManagementPage() {
           </div>
 
           {/* Right side: KPI Card */}
-          <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
+          <div className="flex items-center space-x-3 sm:space-x-4 w-full sm:w-auto shrink-0">
             {/* Total Certificates */}
-            <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-3 sm:space-x-4 min-w-[170px] sm:min-w-[190px]">
+            <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-3 sm:space-x-4 w-full sm:w-auto sm:min-w-[190px]">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EAF0FC] text-[#36427D] flex items-center justify-center shrink-0">
                 <Award className="w-5 h-5" />
               </div>

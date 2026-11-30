@@ -365,29 +365,39 @@ export default function ContactsManagementPage() {
         onSearch={(q) => setSearchQuery(q)}
       />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* =================================================================
             PAGE HEADER WITH 2 KPI CARDS ON THE RIGHT
             ================================================================= */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-slate-200/80">
           <div className="space-y-1">
-            <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
-              Contact Leads
-            </h1>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+                Contact Leads
+              </h1>
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="sm:hidden inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#0E1726] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all shrink-0 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export</span>
+              </button>
+            </div>
             <p className="text-xs sm:text-sm text-slate-500">
               Manage enquiries submitted through your website.
             </p>
           </div>
 
           {/* Right side: 2 KPI Cards in same header line */}
-          <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-0 sm:space-x-4 w-full lg:w-auto shrink-0">
             {/* Card 1: Total Leads */}
-            <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-3 sm:space-x-4 min-w-[160px] sm:min-w-[180px]">
+            <div className="bg-white rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-2.5 sm:space-x-4 min-w-0 sm:min-w-[180px]">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EAF0FC] text-[#36427D] flex items-center justify-center shrink-0">
                 <Users2 className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">Total Leads</p>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Total Leads</p>
                 <div className="flex items-baseline space-x-2 mt-0.5">
                   <span className="text-xl sm:text-2xl font-bold text-[#111827] font-sans">
                     {totalCount}
@@ -397,12 +407,12 @@ export default function ContactsManagementPage() {
             </div>
 
             {/* Card 2: New */}
-            <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-3 sm:space-x-4 min-w-[160px] sm:min-w-[180px]">
+            <div className="bg-white rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-2.5 sm:space-x-4 min-w-0 sm:min-w-[180px]">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EAF0FC] text-[#36427D] flex items-center justify-center shrink-0">
                 <Mail className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">New</p>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">New</p>
                 <div className="mt-0.5">
                   <span className="text-xl sm:text-2xl font-bold text-[#111827] font-sans">
                     {newCount}
@@ -472,11 +482,11 @@ export default function ContactsManagementPage() {
             </div>
           </div>
 
-          {/* Right: Actions (Export) */}
-          <div className="flex items-center space-x-2.5 shrink-0">
+          {/* Right: Actions (Export on tablet/desktop) */}
+          <div className="hidden sm:flex items-center space-x-2.5 shrink-0">
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#0E1726] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all"
+              className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#0E1726] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export</span>
@@ -488,10 +498,10 @@ export default function ContactsManagementPage() {
             LEADS DATA TABLE (Exact Columns, Checkboxes, Status Pills & ⋮)
             ================================================================= */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto" style={{ scrollbarWidth: 'thin' }}>
+            <table className="w-full min-w-[820px] text-left text-xs">
               <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-semibold">
+                <tr className="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-semibold whitespace-nowrap">
                   <th className="py-3 px-4 w-10 text-center">
                     <input
                       type="checkbox"
@@ -546,7 +556,7 @@ export default function ContactsManagementPage() {
                         </td>
 
                         {/* Name */}
-                        <td className="py-3.5 px-4 font-bold text-[#111827]">
+                        <td className="py-3.5 px-4 font-bold text-[#111827] whitespace-nowrap">
                           <button
                             onClick={() => {
                               setSelectedContact(contact);
@@ -559,12 +569,12 @@ export default function ContactsManagementPage() {
                         </td>
 
                         {/* Company */}
-                        <td className="py-3.5 px-4 text-slate-600 font-medium">
+                        <td className="py-3.5 px-4 text-slate-600 font-medium whitespace-nowrap">
                           {contact.company || '-'}
                         </td>
 
                         {/* Email */}
-                        <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <a
                             href={`mailto:${contact.email}`}
                             className="text-slate-600 hover:text-[#E30613] hover:underline"
@@ -574,7 +584,7 @@ export default function ContactsManagementPage() {
                         </td>
 
                         {/* Service */}
-                        <td className="py-3.5 px-4 text-slate-700">
+                        <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                           {contact.topic || 'General Enquiry'}
                         </td>
 

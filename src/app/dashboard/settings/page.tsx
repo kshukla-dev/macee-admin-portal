@@ -79,7 +79,7 @@ export default function SecuritySettingsPage() {
         searchPlaceholder="Search settings..."
       />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* Page Title */}
         <div>
           <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">

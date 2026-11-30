@@ -59,38 +59,42 @@ export function ImagePicker({
   return (
     <div className="space-y-2">
       {/* Label & Mode Switcher */}
-      <div className={`flex items-center ${hideLabel || !label ? 'justify-end' : 'justify-between'}`}>
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center gap-2 ${
+          hideLabel || !label ? 'sm:justify-end' : 'sm:justify-between'
+        }`}
+      >
         {!hideLabel && label && (
           <label className="block text-xs font-bold text-slate-700">
             {label}
           </label>
         )}
-        <div className="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 text-[11px] font-semibold">
+        <div className="flex sm:inline-flex w-full sm:w-auto p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 text-[11px] font-semibold">
           <button
             type="button"
             onClick={() => {
               setMode('url');
               setUploadError(null);
             }}
-            className={`flex items-center space-x-1 px-2.5 py-1 rounded-md transition-all ${
+            className={`flex-1 sm:flex-initial flex items-center justify-center space-x-1.5 px-2.5 py-1.5 sm:py-1 rounded-md transition-all whitespace-nowrap cursor-pointer ${
               mode === 'url'
                 ? 'bg-white text-[#111827] shadow-2xs font-bold'
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Link2 className="w-3 h-3 text-[#E30613]" />
+            <Link2 className="w-3 h-3 text-[#E30613] shrink-0" />
             <span>Image URL</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('upload')}
-            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-md transition-all ${
+            className={`flex-1 sm:flex-initial flex items-center justify-center space-x-1.5 px-2.5 py-1.5 sm:py-1 rounded-md transition-all whitespace-nowrap cursor-pointer ${
               mode === 'upload'
                 ? 'bg-white text-slate-800 shadow-2xs font-bold'
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Lock className="w-3 h-3 text-amber-500" />
+            <Lock className="w-3 h-3 text-amber-500 shrink-0" />
             <span>Upload Photo</span>
             <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200/70">
               PRO

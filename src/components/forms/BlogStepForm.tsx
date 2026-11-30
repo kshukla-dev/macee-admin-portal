@@ -507,7 +507,7 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
     <div className="min-h-screen bg-[#F0F2F5]">
       <Topbar backHref="/dashboard/blogs" />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* Top Header with Quick Actions */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
@@ -552,11 +552,58 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
 
         {/* Step Indicator Wizard Bar */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs p-4 sm:p-5">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          {/* Mobile Stepper (< 768px): Horizontal connected step circles + active step title */}
+          <div className="md:hidden space-y-3">
+            <div className="flex items-center justify-between px-1">
+              {STEPS.map((s, idx) => {
+                const isCurrent = currentStep === s.number;
+                const isCompleted = currentStep > s.number;
+                return (
+                  <React.Fragment key={s.number}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (s.number < currentStep || validateStep(currentStep)) {
+                          setCurrentStep(s.number);
+                        }
+                      }}
+                      aria-label={`Step ${s.number}: ${s.title}`}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-bold text-xs transition-all cursor-pointer ${
+                        isCurrent
+                          ? 'bg-[#E30613] text-white ring-4 ring-rose-100 shadow-xs'
+                          : isCompleted
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-slate-100 text-slate-500 border border-slate-200/80'
+                      }`}
+                    >
+                      {isCompleted ? <Check className="w-4 h-4" /> : s.number}
+                    </button>
+                    {idx < STEPS.length - 1 && (
+                      <div
+                        className={`h-0.5 flex-1 mx-2 rounded-full transition-colors ${
+                          currentStep > s.number ? 'bg-emerald-500' : 'bg-slate-200'
+                        }`}
+                      />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between px-1 pt-1 border-t border-slate-100">
+              <span className="text-[11px] font-bold text-[#E30613] uppercase tracking-wider">
+                Step {currentStep} of {STEPS.length}
+              </span>
+              <span className="text-xs font-bold text-[#111827]">
+                {STEPS[currentStep - 1]?.title}
+              </span>
+            </div>
+          </div>
+
+          {/* Desktop Stepper (>= 768px) */}
+          <div className="hidden md:grid md:grid-cols-4 gap-3 sm:gap-4">
             {STEPS.map((s) => {
               const isCurrent = currentStep === s.number;
               const isCompleted = currentStep > s.number;
-              const Icon = s.icon;
 
               return (
                 <button
@@ -567,7 +614,7 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
                       setCurrentStep(s.number);
                     }
                   }}
-                  className={`flex items-center space-x-3 p-3 rounded-xl text-left transition-all ${isCurrent
+                  className={`flex items-center space-x-3 p-3 rounded-xl text-left transition-all cursor-pointer ${isCurrent
                     ? 'bg-rose-50/80 border border-[#E30613]/30 ring-1 ring-[#E30613]/20 shadow-2xs'
                     : isCompleted
                       ? 'bg-slate-50 border border-slate-200/80 hover:bg-slate-100/80'
@@ -688,17 +735,12 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
               {/* Content Body */}
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                  <div className="flex items-center space-x-2">
-                    <label className="text-xs font-bold text-slate-800">
-                      Article Full Content *
-                    </label>
-                    <span className="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      HTML & Markdown Supported
-                    </span>
-                  </div>
+                  <label className="text-xs font-bold text-slate-800">
+                    Article Full Content *
+                  </label>
 
                   <div className="flex items-center space-x-3">
-                    <span className="text-[11px] text-slate-400 font-mono">
+                    <span className="hidden sm:inline text-[11px] text-slate-400 font-mono">
                       {(() => {
                         const plain = content.replace(/<[^>]*>/g, ' ').trim();
                         return plain ? plain.split(/\s+/).length : 0;
@@ -851,11 +893,11 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
 
               {/* Estimated Reading Time */}
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-2xs">
+                <div className="flex items-start sm:items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-2xs shrink-0">
                     <Clock className="w-5 h-5 text-[#E30613]" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="text-xs font-bold text-slate-900">Estimated Reading Time</h4>
                     <p className="text-[11px] text-slate-500">
                       Calculated at ~180 words per minute. Readers will see "{estimatedReadingTime} min read".
@@ -892,8 +934,8 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
           {currentStep === 3 && (
             <div className="space-y-6 animate-fadeIn">
               <div className="border-b border-slate-100 pb-4">
-                <h2 className="text-base font-bold text-[#111827] flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-[#E30613]" />
+                <h2 className="text-base font-bold text-[#111827] flex items-start sm:items-center gap-2">
+                  <Tag className="w-4 h-4 text-[#E30613] shrink-0 mt-1 sm:mt-0" />
                   <span>Step 3: Categories & Classification Tags</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -903,9 +945,12 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
 
               {/* Categories */}
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold text-slate-800">
-                    Topic Categories * (Select one or more)
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <label className="block text-xs font-bold text-slate-800 leading-snug">
+                    Topic Categories *{' '}
+                    <span className="font-normal text-slate-500 whitespace-nowrap">
+                      (Select one or more)
+                    </span>
                   </label>
                   {!isAddingCustomCategory && (
                     <button
@@ -915,9 +960,9 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
                         setIsAddingCustomCategory(true);
                         setCustomCategoryInput('');
                       }}
-                      className="inline-flex items-center space-x-1 text-[11px] font-semibold text-[#E30613] hover:text-[#b80510] transition-colors cursor-pointer"
+                      className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100/80 text-[11px] font-semibold text-[#E30613] hover:text-[#b80510] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3 h-3 shrink-0" />
                       <span>Add New</span>
                     </button>
                   )}
@@ -1176,9 +1221,9 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
                     value={newContribCustomName}
                     onChange={(e) => setNewContribCustomName(e.target.value)}
                     placeholder="Contributor Name..."
-                    className="flex-1 p-2 text-xs rounded-lg border border-slate-200 bg-white"
+                    className="flex-1 p-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#E30613]"
                   />
-                  <div className="w-40">
+                  <div className="w-full sm:w-40">
                     <CustomSelect
                       value={newContribRole}
                       onChange={(val) => setNewContribRole(val as any)}
@@ -1256,46 +1301,46 @@ export function BlogStepForm({ initialData, isEdit = false }: BlogStepFormProps)
           )}
 
           {/* Step Navigation Bottom Toolbar */}
-          <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-6 border-t border-slate-100 flex items-center justify-between gap-3">
             {currentStep > 1 ? (
               <button
                 type="button"
                 onClick={handlePrevStep}
-                className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-all"
+                className="inline-flex items-center justify-center space-x-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                 <span>Previous Step</span>
               </button>
             ) : (
               <Link
                 href="/dashboard/blogs"
-                className="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold shadow-2xs transition-all"
+                className="inline-flex items-center justify-center space-x-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold shadow-2xs transition-all whitespace-nowrap shrink-0"
               >
                 <span>Cancel</span>
               </Link>
             )}
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 shrink-0">
               {currentStep < 4 ? (
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-xl bg-[#0E1726] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all"
+                  className="inline-flex items-center justify-center space-x-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-[#0E1726] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all whitespace-nowrap cursor-pointer"
                 >
                   <span>Next Step</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </button>
               ) : (
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => handleSaveArticle()}
-                  className="inline-flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50"
+                  className="inline-flex items-center justify-center space-x-1.5 px-4 sm:px-6 py-2.5 rounded-xl bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50 whitespace-nowrap cursor-pointer"
                 >
                   {saving ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                   ) : (
-                    <Check className="w-4 h-4" />
+                    <Check className="w-4 h-4 shrink-0" />
                   )}
                   <span>{saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Publish Article'}</span>
                 </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -16,6 +16,7 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
+  X,
 } from 'lucide-react';
 import { useSidebar } from '@/context/SidebarContext';
 
@@ -65,7 +66,12 @@ function CollapsedTooltip({
 export function Sidebar({ className = '' }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isCollapsed, toggleSidebar } = useSidebar();
+  const { isCollapsed, toggleSidebar, mobileOpen, closeMobileSidebar } = useSidebar();
+
+  // Auto-close mobile drawer on route navigation
+  useEffect(() => {
+    closeMobileSidebar();
+  }, [pathname]);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -112,10 +118,109 @@ export function Sidebar({ className = '' }: SidebarProps) {
   ];
 
   return (
-    <aside
-      className={`relative bg-[#0E1726] text-slate-300 flex flex-col justify-between shrink-0 select-none z-40 border-r border-slate-800/60 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-20' : 'w-72'
-        } ${className}`}
-    >
+    <>
+      {/* =================================================================
+          MOBILE SLIDE-OVER DRAWER (< 768px)
+          ================================================================= */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+            onClick={closeMobileSidebar}
+            aria-hidden="true"
+          />
+          <aside className="relative w-72 max-w-[85vw] bg-[#0E1726] text-slate-300 flex flex-col justify-between h-full select-none z-10 border-r border-slate-800/60 shadow-2xl animate-fadeIn">
+            <div className="overflow-y-auto flex-1">
+              {/* Mobile Brand Header */}
+              <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800/40">
+                <Link
+                  href="/dashboard"
+                  onClick={closeMobileSidebar}
+                  className="flex items-center group py-1 focus:outline-none"
+                >
+                  <img
+                    src="/images/macee-logo-white.png"
+                    alt="Macee External Workforce Solutions"
+                    className="h-9 w-auto max-w-[165px] object-contain drop-shadow-sm"
+                  />
+                </Link>
+                <button
+                  type="button"
+                  onClick={closeMobileSidebar}
+                  aria-label="Close navigation menu"
+                  className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Mobile Navigation List */}
+              <nav className="space-y-1.5 mt-2 p-4">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive =
+                    item.href === '/dashboard'
+                      ? pathname === '/dashboard'
+                      : pathname.startsWith(item.href) ||
+                        (item.href === '/dashboard/clients' &&
+                          (pathname.startsWith('/dashboard/testimonials') ||
+                            pathname.startsWith('/dashboard/certificates')));
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMobileSidebar}
+                      className={`relative flex items-center px-4 py-3 rounded-xl text-[14.5px] font-medium transition-all duration-150 ${
+                        isActive
+                          ? 'bg-slate-800/90 text-white font-semibold shadow-xs'
+                          : 'text-slate-400 hover:text-white hover:bg-slate-800/45'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-3.5">
+                        <Icon
+                          className={`w-5 h-5 transition-colors shrink-0 ${
+                            isActive ? 'text-[#E30613]' : 'text-slate-400'
+                          }`}
+                        />
+                        <span className="tracking-wide">{item.name}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Mobile Bottom Footer */}
+            <div className="p-4 px-5 border-t border-slate-800/40 flex items-center justify-between shrink-0">
+              <a
+                href="http://localhost:3000"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-slate-400 hover:text-white flex items-center space-x-2 transition-colors font-medium"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+                <span>Open Website</span>
+              </a>
+              <button
+                onClick={handleLogout}
+                title="Log out"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-[#E30613] hover:bg-slate-800/50 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* =================================================================
+          DESKTOP FIXED / COLLAPSIBLE SIDEBAR (>= 768px)
+          ================================================================= */}
+      <aside
+        className={`hidden md:flex relative bg-[#0E1726] text-slate-300 flex-col justify-between shrink-0 select-none z-40 border-r border-slate-800/60 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-20' : 'w-72'
+          } ${className}`}
+      >
       {/* Floating Center Expand Button (When Collapsed: Click to Open / Expand) */}
       {isCollapsed && (
         <button
@@ -273,6 +378,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
           </CollapsedTooltip>
         </div>
       )}
-    </aside>
+      </aside>
+    </>
   );
 }

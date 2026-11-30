@@ -19,6 +19,8 @@ import {
   ChevronUp,
   ChevronLeft,
   ChevronRight,
+  MoreVertical,
+  CheckCircle2,
   FolderOpen,
   BookOpen,
   ShieldCheck,
@@ -215,6 +217,19 @@ export default function FaqManagementPage() {
 
   // Accordion Expand State
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [openMobileMenuId, setOpenMobileMenuId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openMobileMenuId) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('[data-faq-mobile-menu]')) {
+        setOpenMobileMenuId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [openMobileMenuId]);
 
   // Tabs scroll container
   const tabsContainerRef = useRef<HTMLDivElement>(null);
@@ -423,7 +438,7 @@ export default function FaqManagementPage() {
         onSearch={(q) => setSearchQuery(q)}
       />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="pb-2 border-b border-slate-200/80">
           <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
@@ -497,38 +512,6 @@ export default function FaqManagementPage() {
           )}
         </div>
 
-        {/* Selected Page Context Banner */}
-        {activeTab !== 'all' && (
-          <div className={`p-4 rounded-2xl border ${currentTabMeta.borderLight} ${currentTabMeta.bgLight} flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn`}>
-            <div className="flex items-start space-x-3">
-              <div className={`p-2 rounded-xl bg-white shadow-2xs ${currentTabMeta.color}`}>
-                {React.createElement(currentTabMeta.icon, { className: 'w-4 h-4' })}
-              </div>
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className="text-sm font-bold text-[#111827]">
-                    {currentTabMeta.name} Questions
-                  </h3>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white/80 border border-slate-200/60 text-slate-700">
-                    export const {currentTabMeta.constName}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {currentTabMeta.description} Live Route: <span className="font-semibold text-slate-800">{currentTabMeta.route}</span>
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/dashboard/faqs/create"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-xs font-semibold shadow-2xs hover:bg-slate-50 transition-all shrink-0 self-start sm:self-auto"
-            >
-              <Plus className="w-3.5 h-3.5 text-[#E30613]" />
-              <span>Add to {currentTabMeta.label}</span>
-            </Link>
-          </div>
-        )}
-
         {/* Secondary Filter & Search Toolbar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Left: Status Filter Buttons + Add FAQ Button */}
@@ -582,7 +565,7 @@ export default function FaqManagementPage() {
         </div>
 
         {/* FAQs LIST / TABLE (Editorial Style) */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-visible">
           {loading ? (
             <SkeletonAccordion count={6} />
           ) : filteredItems.length === 0 ? (
@@ -611,11 +594,11 @@ export default function FaqManagementPage() {
                       key={item.id}
                       className={`transition-colors ${isExpanded ? 'bg-slate-50/70' : 'hover:bg-slate-50/40'}`}
                     >
-                      <div className="p-5 flex items-start justify-between gap-4">
+                      <div className="p-4 sm:p-5 flex items-start justify-between gap-2.5 sm:gap-4">
                         {/* Left: Expand button & Question Info */}
                         <button
                           onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                          className="flex-1 text-left flex items-start space-x-3.5 group cursor-pointer"
+                          className="flex-1 min-w-0 text-left flex items-start space-x-2.5 sm:space-x-3.5 group cursor-pointer"
                         >
                           <div className="mt-1 text-slate-400 group-hover:text-[#E30613] transition-colors shrink-0">
                             {isExpanded ? (
@@ -633,15 +616,15 @@ export default function FaqManagementPage() {
 
                             {/* Short preview if not expanded */}
                             {!isExpanded && (
-                              <p className="text-xs text-slate-500 line-clamp-1 pr-6 font-normal">
+                              <p className="text-xs text-slate-500 line-clamp-1 pr-2 sm:pr-6 font-normal">
                                 {item.answer}
                               </p>
                             )}
                           </div>
                         </button>
 
-                        {/* Right: Actions */}
-                        <div className="flex items-center space-x-2 shrink-0 pt-1">
+                        {/* Right: Actions (Desktop inline) */}
+                        <div className="hidden sm:flex items-center space-x-2 shrink-0 pt-1">
                           <StatusDropdown
                             status={item.active !== false ? 'active' : 'inactive'}
                             preset="active"
@@ -665,6 +648,76 @@ export default function FaqManagementPage() {
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
+                        </div>
+
+                        {/* Right: Actions (Mobile 3-Dot Dropdown) */}
+                        <div className="sm:hidden relative shrink-0 pt-0.5" data-faq-mobile-menu>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenMobileMenuId(openMobileMenuId === item.id ? null : item.id)
+                            }
+                            aria-label="FAQ actions"
+                            title="Actions"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-[#111827] hover:bg-slate-100 transition-colors cursor-pointer"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+
+                          {openMobileMenuId === item.id && (
+                            <div className="absolute right-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200/90 py-1.5 z-40 animate-fadeIn">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nextStatus = item.active !== false ? 'inactive' : 'active';
+                                  handleStatusChange(item.id, nextStatus);
+                                  setOpenMobileMenuId(null);
+                                }}
+                                className="w-full flex items-center justify-between px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 text-left cursor-pointer"
+                              >
+                                <span className="flex items-center space-x-2">
+                                  <CheckCircle2
+                                    className={`w-3.5 h-3.5 ${
+                                      item.active !== false ? 'text-emerald-600' : 'text-slate-400'
+                                    }`}
+                                  />
+                                  <span>
+                                    {item.active !== false ? 'Set as Draft' : 'Set as Active'}
+                                  </span>
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                                    item.active !== false
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-slate-100 text-slate-500'
+                                  }`}
+                                >
+                                  {item.active !== false ? 'Active' : 'Draft'}
+                                </span>
+                              </button>
+
+                              <Link
+                                href={`/dashboard/faqs/edit/${item.id}`}
+                                onClick={() => setOpenMobileMenuId(null)}
+                                className="flex items-center space-x-2 px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-[#111827]"
+                              >
+                                <Edit2 className="w-3.5 h-3.5 text-slate-400" />
+                                <span>Edit FAQ</span>
+                              </Link>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMobileMenuId(null);
+                                  handleDeleteFaq(item.id, item.question);
+                                }}
+                                className="w-full flex items-center space-x-2 px-3.5 py-2 text-xs text-rose-600 hover:bg-rose-50 text-left cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                                <span>Delete FAQ</span>
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
 

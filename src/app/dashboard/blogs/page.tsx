@@ -237,7 +237,7 @@ export default function BlogManagementPage() {
         onSearch={(q) => setSearchQuery(q)}
       />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* Page Header (Editorial Serif) with 2 KPI Metric Cards on the Right */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-slate-200/80">
           <div className="space-y-1">
@@ -250,14 +250,14 @@ export default function BlogManagementPage() {
           </div>
 
           {/* Right side: 2 KPI Cards in same header line */}
-          <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 sm:gap-0 sm:space-x-4 w-full lg:w-auto shrink-0">
             {/* Card 1: Total Articles */}
-            <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-3 sm:space-x-4 min-w-[160px] sm:min-w-[180px]">
+            <div className="bg-white rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-2.5 sm:space-x-4 min-w-0 sm:min-w-[180px]">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EAF0FC] text-[#36427D] flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">Total Articles</p>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Total Articles</p>
                 <div className="flex items-baseline space-x-2 mt-0.5">
                   <span className="text-xl sm:text-2xl font-bold text-[#111827] font-sans">
                     {blogs.length}
@@ -268,12 +268,12 @@ export default function BlogManagementPage() {
             </div>
 
             {/* Card 2: Published Posts */}
-            <div className="bg-white rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-3 sm:space-x-4 min-w-[160px] sm:min-w-[180px]">
+            <div className="bg-white rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 border border-slate-100 shadow-2xs flex items-center space-x-2.5 sm:space-x-4 min-w-0 sm:min-w-[180px]">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EAF0FC] text-[#36427D] flex items-center justify-center shrink-0">
                 <BookOpen className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-500">Published Posts</p>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Published Posts</p>
                 <div className="mt-0.5">
                   <span className="text-xl sm:text-2xl font-bold text-[#111827] font-sans">
                     {publishedCount}

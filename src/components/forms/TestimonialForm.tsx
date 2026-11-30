@@ -5,13 +5,15 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Topbar } from '@/components/Topbar';
 import { ImagePicker } from '@/components/ImagePicker';
-import { CustomSelect } from '@/components/CustomSelect';
+import { CustomSelect, SelectOption } from '@/components/CustomSelect';
 import {
   Award,
   ArrowLeft,
   Check,
   AlertCircle,
   Loader2,
+  Plus,
+  X,
 } from 'lucide-react';
 
 export interface TestimonialItem {
@@ -24,7 +26,7 @@ export interface TestimonialItem {
   order?: number;
 }
 
-const TAG_OPTIONS = [
+const DEFAULT_TAG_OPTIONS = [
   'Compliance Certification',
   'Industry Accreditation',
   'Quality & Safety Standard',
@@ -32,6 +34,12 @@ const TAG_OPTIONS = [
   'Tech Sector Certification',
   'Client Certificate',
 ];
+
+const ADD_CUSTOM_TAG_VALUE = '__ADD_CUSTOM_TAG__';
+
+function formatTagTitleCase(value: string): string {
+  return value.replace(/(^|\s|[&/\-])([a-z])/g, (_, sep, char) => sep + char.toUpperCase());
+}
 
 interface TestimonialFormProps {
   initialData?: TestimonialItem | null;
@@ -47,6 +55,19 @@ export function TestimonialForm({ initialData, isEdit = false }: TestimonialForm
   // Form Fields
   const [title, setTitle] = useState(initialData?.title || '');
   const [tag, setTag] = useState(initialData?.tag || 'Compliance Certification');
+  const [tagOptions, setTagOptions] = useState<string[]>(() => {
+    const initial = [...DEFAULT_TAG_OPTIONS];
+    if (
+      initialData?.tag &&
+      !initial.some((opt) => opt.toLowerCase() === initialData.tag!.toLowerCase())
+    ) {
+      initial.push(initialData.tag);
+    }
+    return initial;
+  });
+  const [isAddingCustomTag, setIsAddingCustomTag] = useState(false);
+  const [editingTagOriginal, setEditingTagOriginal] = useState<string | null>(null);
+  const [customTagInput, setCustomTagInput] = useState('');
   const [text, setText] = useState(initialData?.text || '');
   const [image, setImage] = useState(
     typeof initialData?.image === 'string'
@@ -54,13 +75,113 @@ export function TestimonialForm({ initialData, isEdit = false }: TestimonialForm
       : (initialData?.image as any)?.src || ''
   );
 
-  // Load clients data to update certifications list
+  // Load clients data and persisted certificate tags
   useEffect(() => {
     fetch('/api/clients')
       .then((res) => res.json())
       .then((data) => setClientsData(data.clients || {}))
       .catch((e) => console.error(e));
-  }, []);
+
+    fetch('/api/certificate-tags')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!Array.isArray(data.tags)) return;
+        const loaded: string[] = [...data.tags];
+        if (
+          initialData?.tag &&
+          !loaded.some((opt) => opt.toLowerCase() === initialData.tag!.toLowerCase())
+        ) {
+          loaded.push(initialData.tag);
+        }
+        setTagOptions(loaded);
+      })
+      .catch(() => {});
+  }, [initialData?.tag]);
+
+  const isDefaultTag = (opt: string) =>
+    DEFAULT_TAG_OPTIONS.some((def) => def.toLowerCase() === opt.toLowerCase());
+
+  const handleSaveCustomTag = async () => {
+    const formatted = formatTagTitleCase(customTagInput.trim());
+    if (!formatted) return;
+
+    if (editingTagOriginal) {
+      const oldName = editingTagOriginal;
+      const hasNewAlready = tagOptions.some(
+        (opt) => opt.toLowerCase() === formatted.toLowerCase() && opt.toLowerCase() !== oldName.toLowerCase()
+      );
+      const updated = tagOptions
+        .map((opt) => (opt.toLowerCase() === oldName.toLowerCase() ? (hasNewAlready ? null : formatted) : opt))
+        .filter((opt): opt is string => Boolean(opt));
+
+      setTagOptions(updated);
+      if (tag.toLowerCase() === oldName.toLowerCase()) {
+        setTag(formatted);
+      }
+
+      try {
+        await fetch('/api/certificate-tags', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oldName, newName: formatted }),
+        });
+      } catch {}
+    } else {
+      const existing = tagOptions.find(
+        (opt) => opt.toLowerCase() === formatted.toLowerCase()
+      );
+      if (existing) {
+        setTag(existing);
+      } else {
+        setTagOptions((prev) => [...prev, formatted]);
+        setTag(formatted);
+        try {
+          await fetch('/api/certificate-tags', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: formatted }),
+          });
+        } catch {}
+      }
+    }
+
+    setCustomTagInput('');
+    setEditingTagOriginal(null);
+    setIsAddingCustomTag(false);
+  };
+
+  const handleEditTagOption = (value: string) => {
+    setEditingTagOriginal(value);
+    setCustomTagInput(value);
+    setIsAddingCustomTag(true);
+  };
+
+  const handleDeleteTagOption = async (value: string) => {
+    const updated = tagOptions.filter((opt) => opt.toLowerCase() !== value.toLowerCase());
+    setTagOptions(updated);
+    if (tag.toLowerCase() === value.toLowerCase()) {
+      setTag(updated[0] || '');
+    }
+    try {
+      await fetch(`/api/certificate-tags?name=${encodeURIComponent(value)}`, {
+        method: 'DELETE',
+      });
+    } catch {}
+  };
+
+  const selectTagOptions: SelectOption[] = [
+    ...tagOptions.map((opt) => ({
+      value: opt,
+      label: opt,
+      hideActions: isDefaultTag(opt),
+    })),
+    {
+      value: ADD_CUSTOM_TAG_VALUE,
+      label: 'Add New Category Tag...',
+      icon: <Plus className="w-3.5 h-3.5 text-[#E30613]" />,
+      hideActions: true,
+    },
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,10 +202,15 @@ export function TestimonialForm({ initialData, isEdit = false }: TestimonialForm
         ? [...clientsData.certifications]
         : [];
 
+      const resolvedTag =
+        isAddingCustomTag && customTagInput.trim()
+          ? formatTagTitleCase(customTagInput.trim())
+          : tag.trim() || 'Compliance Certification';
+
       const newItem: TestimonialItem = {
         id: initialData?.id || `cert-${Date.now()}`,
         title: title.trim(),
-        tag: tag.trim() || 'Client Testimonial',
+        tag: resolvedTag,
         text: text.trim(),
         image: image.trim(),
         accent: false,
@@ -134,7 +260,7 @@ export function TestimonialForm({ initialData, isEdit = false }: TestimonialForm
     <div className="min-h-screen bg-[#F0F2F5]">
       <Topbar backHref="/dashboard/clients" />
 
-      <div className="p-6 sm:p-8 lg:p-10 max-w-[1440px] mx-auto space-y-6">
+      <div className="p-4 sm:p-6 lg:p-10 max-w-[1440px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
@@ -201,14 +327,90 @@ export function TestimonialForm({ initialData, isEdit = false }: TestimonialForm
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                  Category Tag
-                </label>
-                <CustomSelect
-                  value={tag}
-                  onChange={(val) => setTag(val)}
-                  options={TAG_OPTIONS}
-                />
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800">
+                    Category Tag
+                  </label>
+                  {!isAddingCustomTag && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingTagOriginal(null);
+                        setIsAddingCustomTag(true);
+                        setCustomTagInput('');
+                      }}
+                      className="inline-flex items-center space-x-1 text-[11px] font-semibold text-[#E30613] hover:text-[#b80510] transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Add New</span>
+                    </button>
+                  )}
+                </div>
+
+                {isAddingCustomTag ? (
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="text"
+                      autoFocus
+                      value={customTagInput}
+                      onChange={(e) =>
+                        setCustomTagInput(formatTagTitleCase(e.target.value))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleSaveCustomTag();
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setIsAddingCustomTag(false);
+                          setEditingTagOriginal(null);
+                          setCustomTagInput('');
+                        }
+                      }}
+                      placeholder={
+                        editingTagOriginal ? 'Rename category tag...' : 'e.g. ISO 27001 Certified'
+                      }
+                      className="flex-1 p-2.5 text-xs rounded-xl border border-[#E30613] focus:outline-none focus:ring-2 focus:ring-[#E30613]/25 shadow-2xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSaveCustomTag}
+                      disabled={!customTagInput.trim()}
+                      className="px-3 py-2.5 rounded-xl bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-semibold shadow-2xs transition-all disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      {editingTagOriginal ? 'Save' : 'Add'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddingCustomTag(false);
+                        setEditingTagOriginal(null);
+                        setCustomTagInput('');
+                      }}
+                      title="Cancel"
+                      aria-label="Cancel tag edit"
+                      className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition-all cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <CustomSelect
+                    value={tag}
+                    onChange={(val) => {
+                      if (val === ADD_CUSTOM_TAG_VALUE) {
+                        setEditingTagOriginal(null);
+                        setIsAddingCustomTag(true);
+                        setCustomTagInput('');
+                      } else {
+                        setTag(val);
+                      }
+                    }}
+                    options={selectTagOptions}
+                    onEditOption={handleEditTagOption}
+                    onDeleteOption={handleDeleteTagOption}
+                  />
+                )}
               </div>
 
               <div>
