@@ -66,9 +66,9 @@ export default function LoginPage() {
       {/* =================================================================
           LEFT COLUMN: SIGN IN FORM (Clean White Editorial Canvas)
           ================================================================= */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:py-10 lg:pl-10 xl:pl-14 lg:pr-14 xl:pr-20 bg-white min-h-screen">
-        {/* Top: Macee Brand Logo (Top-Left Corner, Enlarged Size) */}
-        <div className="w-full flex items-center justify-start">
+      <div className="w-full lg:w-1/2 flex flex-col justify-start lg:justify-between px-5 pt-7 pb-10 sm:p-10 lg:py-10 lg:pl-10 xl:pl-14 lg:pr-14 xl:pr-20 bg-white lg:min-h-screen">
+        {/* Top: Macee Brand Logo */}
+        <div className="w-full flex items-center justify-start mb-8 sm:mb-10 lg:mb-0">
           <img
             src="/images/macee-logo.png"
             alt="Macee External Workforce Solutions"
@@ -83,7 +83,7 @@ export default function LoginPage() {
         </div>
 
         {/* Middle: Sign In Form Box (Balanced Spacing Near Center Divider) */}
-        <div className="w-full max-w-[420px] mx-auto lg:ml-auto lg:mr-0 my-8 lg:my-auto py-4 space-y-6">
+        <div className="w-full max-w-[420px] mx-auto lg:ml-auto lg:mr-0 my-0 lg:my-auto py-2 lg:py-4 space-y-5 sm:space-y-6">
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] font-heading tracking-tight">
               Sign in
@@ -93,16 +93,16 @@ export default function LoginPage() {
           {/* Quick Demo Credentials Chip */}
           <div
             onClick={handleQuickFill}
-            className="cursor-pointer group flex items-center justify-between p-3 rounded-xl bg-[#F0F3FA] border border-[#8E96CB]/30 hover:border-[#8E96CB] hover:bg-[#EAF0FC] transition-all text-xs"
+            className="cursor-pointer group flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F0F3FA] border border-[#8E96CB]/30 hover:border-[#8E96CB] hover:bg-[#EAF0FC] transition-all text-xs"
             title="Click to auto-fill administrative credentials"
           >
-            <div className="flex items-center space-x-2 text-slate-700">
+            <div className="flex items-center space-x-2 text-slate-700 min-w-0">
               <CheckCircle2 className="w-4 h-4 text-[#36427D] shrink-0" />
               <span className="text-[11px] truncate">
                 <strong>Demo:</strong> admin@macee.com / admin123
               </span>
             </div>
-            <span className="text-[11px] font-bold text-[#E30613] group-hover:underline shrink-0 pl-2">
+            <span className="text-[11px] font-bold text-[#E30613] group-hover:underline shrink-0">
               Auto-fill
             </span>
           </div>
@@ -208,7 +208,7 @@ export default function LoginPage() {
       {/* =================================================================
           RIGHT COLUMN: BRAND HERO (Deep Macee Dark Canvas & Visuals)
           ================================================================= */}
-      <div className="w-full lg:w-1/2 bg-[#0E1726] relative overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:py-10 lg:pl-14 xl:pl-20 lg:pr-10 xl:pr-14 text-white min-h-[460px] lg:min-h-screen">
+      <div className="w-full lg:w-1/2 bg-[#0E1726] relative overflow-hidden flex flex-col justify-start lg:justify-between gap-6 lg:gap-0 px-5 py-10 sm:p-10 lg:py-10 lg:pl-14 xl:pl-20 lg:pr-10 xl:pr-14 text-white lg:min-h-screen">
         {/* Ambient Brand Atmospheric Lighting */}
         <div className="absolute -top-32 -right-32 w-96 h-96 bg-[#8E96CB]/15 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-[#E30613]/20 rounded-full blur-[140px] pointer-events-none" />
@@ -244,9 +244,9 @@ export default function LoginPage() {
         </div>
 
         {/* Middle: Big Hero Messaging (Aligned Near Center Divider) */}
-        <div className="relative z-10 w-full max-w-[480px] mx-auto lg:mr-auto lg:ml-0 my-8 lg:my-auto py-4 space-y-6">
-          <div className="space-y-3">
-            <h2 className="text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-white font-heading leading-tight">
+        <div className="relative z-10 w-full max-w-[480px] mx-auto lg:mr-auto lg:ml-0 my-0 lg:my-auto py-2 lg:py-4 space-y-4 sm:space-y-6">
+          <div className="space-y-2.5 sm:space-y-3">
+            <h2 className="text-2xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-white font-heading leading-tight">
               Welcome to <br />
               <span className="text-white">Macee Workforce</span>
             </h2>
