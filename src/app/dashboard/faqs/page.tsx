@@ -218,6 +218,33 @@ export default function FaqManagementPage() {
 
   // Tabs scroll container
   const tabsContainerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollButtons = () => {
+    const el = tabsContainerRef.current;
+    if (!el) return;
+    const hasOverflow = el.scrollWidth > el.clientWidth + 2;
+    setCanScrollLeft(hasOverflow && el.scrollLeft > 2);
+    setCanScrollRight(hasOverflow && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+
+  useEffect(() => {
+    const el = tabsContainerRef.current;
+    if (!el) return;
+
+    updateScrollButtons();
+    const observer = new ResizeObserver(() => {
+      updateScrollButtons();
+    });
+    observer.observe(el);
+    window.addEventListener('resize', updateScrollButtons);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateScrollButtons);
+    };
+  }, [items, loading]);
 
   const handleScrollTabs = (direction: 'left' | 'right') => {
     if (tabsContainerRef.current) {
@@ -409,19 +436,22 @@ export default function FaqManagementPage() {
 
         {/* PAGE FILTER TABS BAR WITH SCROLL CONTROLS */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs p-2 relative flex items-center">
-          {/* Scroll Left Button */}
-          <button
-            type="button"
-            onClick={() => handleScrollTabs('left')}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 mr-1"
-            title="Scroll left"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+          {/* Scroll Left Button (only shown when overflowed and scrolled right) */}
+          {canScrollLeft && (
+            <button
+              type="button"
+              onClick={() => handleScrollTabs('left')}
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 mr-1 cursor-pointer"
+              title="Scroll left"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
 
           {/* Scrollable Tabs Container */}
           <div
             ref={tabsContainerRef}
+            onScroll={updateScrollButtons}
             className="flex items-center space-x-2 overflow-x-auto scroll-smooth py-1 px-1 flex-1 scrollbar-thin"
             style={{ scrollbarWidth: 'thin' }}
           >
@@ -454,15 +484,17 @@ export default function FaqManagementPage() {
             })}
           </div>
 
-          {/* Scroll Right Button */}
-          <button
-            type="button"
-            onClick={() => handleScrollTabs('right')}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 ml-1"
-            title="Scroll right"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          {/* Scroll Right Button (only shown when tabs overflow horizontally) */}
+          {canScrollRight && (
+            <button
+              type="button"
+              onClick={() => handleScrollTabs('right')}
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 ml-1 cursor-pointer"
+              title="Scroll right"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Selected Page Context Banner */}
